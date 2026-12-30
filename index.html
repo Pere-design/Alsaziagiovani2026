@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tre giorni in Alsazia</title>
 <meta name="claude:search" content="Guida di viaggio in italiano, pensata per il telefono, per tre giorni tra Lucerna, Munster, Riquewihr, Strasburgo e Colmar. Raccoglie luoghi da vedere, curiosità e posti per pranzare, con filtri, preferiti e un modulo per aggiungere i propri appunti. Viaggio di gruppo in pullman e a piedi, dal 3 al 5 gennaio 2027, con ritrovo, hotel a Munster, contatti d’emergenza e numero di camera. Barra in basso con Home, Preferiti, Pranzo, Chiesa e Spartiti; raccolta di spartiti in PDF o immagine da aprire sul telefono. Sezione Spiritualità con la Liturgia delle Ore in rito ambrosiano, i testi della Messa del giorno in una tendina e schede di approfondimento e riflessione condivise. In apertura, una foto della cattedrale di Strasburgo sotto la neve con il logo della comunità. Itinerario, diario di viaggio, travel planner.">
-<link rel="stylesheet" href="fonts/raleway.css">
+<link rel="stylesheet" href="raleway.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e2e59">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alsazia">
 <style>#aggiungi,.add.sp-box{display:none!important}</style>
@@ -745,7 +745,7 @@ function drawSpartiti(){const box=$('spartiti-list');box.replaceChildren();
   const l=el('a',tipo.includes('pdf')?'Apri il PDF':'Apri lo spartito');l.href='#spartiti';l.onclick=e=>{e.preventDefault();openViewer(x)};t.append(l);a.append(t);
   box.append(a)}}
 drawSpartiti();
-const PDFJS='lib/';let pdfLib=null,vDoc=null,vZoom=1,rendering=0;
+const PDFJS='';let pdfLib=null,vDoc=null,vZoom=1,rendering=0;
 const loadPdf=()=>pdfLib||(pdfLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=()=>{const p=window.pdfjsLib;if(!p)return ko();p.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok(p)};s.onerror=()=>{pdfLib=null;ko()};document.head.append(s)}));
 async function renderPages(){if(!vDoc)return;const my=++rendering,box=$('v-pages'),w=Math.max(box.clientWidth-44,200),dpr=Math.min(devicePixelRatio||1,2);box.replaceChildren();
  for(let i=1;i<=vDoc.numPages;i++){const pg=await vDoc.getPage(i);if(my!==rendering)return;const s=w/pg.getViewport({scale:1}).width*vZoom,vp=pg.getViewport({scale:s*dpr}),c=document.createElement('canvas');
@@ -775,7 +775,7 @@ $('sf').onsubmit=async e=>{e.preventDefault();const titolo=$('s-title').value.tr
   smsg('Scheda aggiunta.');$('s-title').value=$('s-text').value=''}
  catch{smsg('Non salvata: serve il permesso di modifica su questa pagina.')}
  $('s-go').disabled=false};
-spartiti=[{titolo:'Canti',asset:'spartiti/canti.pdf',tipo:'application/pdf'},{titolo:'Accordi',asset:'spartiti/accordi.pdf',tipo:'application/pdf'}];drawSpartiti();schede=[];drawSchede();
+spartiti=[{titolo:'Canti',asset:'canti.pdf',tipo:'application/pdf'},{titolo:'Accordi',asset:'accordi.pdf',tipo:'application/pdf'}];drawSpartiti();schede=[];drawSchede();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
