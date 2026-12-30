@@ -590,13 +590,26 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .v-bar h3{flex:1;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v-bar button{width:44px;height:44px;flex:none;border-radius:50%;font-size:20px;font-weight:700;line-height:1;color:light-dark(#0759c6,#d6e6ff);background:var(--g-bg);border:1px solid var(--g-bd);box-shadow:var(--g-sh)}
 .v-bar button:active{transform:scale(.92)}
+.v-bar{flex-wrap:wrap;row-gap:8px}.v-bar h3{flex:1 1 calc(100% - 60px)}#v-close{order:1}.v-find,#v-out,#v-in{order:2}
+.v-find{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px 0 14px;border-radius:22px;background:light-dark(rgba(255,255,255,.72),rgba(255,255,255,.08));border:1px solid var(--g-bd);box-shadow:inset 0 1px 3px rgba(14,46,89,.1)}
+.v-find[hidden]{display:none}
+.v-find input{flex:1;min-width:0;height:100%;border:0;background:none;font-size:16px;outline:none}
+.v-find input::-webkit-search-cancel-button{display:none}
+.v-find small{flex:none;font-size:13px;color:var(--soft);white-space:nowrap}
+.v-find button{width:32px;height:32px;font-size:15px;box-shadow:none}
+.v-find button[hidden]{display:none}
+.v-find:focus-within{outline:2px solid #70aeff;outline-offset:1px}
+.v-pages .pg{position:relative;margin:0 auto 12px}.v-pages .pg canvas{margin:0}
+.v-pages .hl{position:absolute;border-radius:3px;background:rgba(112,174,255,.38);box-shadow:0 0 0 1px rgba(7,89,198,.45);pointer-events:none}
+.v-pages .hl.cur{background:rgba(255,196,0,.5);box-shadow:0 0 0 2px #0759c6}
+.v-pages .pg.cur{box-shadow:0 0 0 3px #70aeff;border-radius:6px}
 .v-pages{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
 .v-pages canvas,.v-pages img{display:block;margin:0 auto 12px;background:#fff;border-radius:6px;box-shadow:0 4px 16px rgba(14,46,89,.2)}
 .v-pages img{max-width:100%}
 .v-st{text-align:center;padding:40px 0;color:var(--soft)}
 </style>
 <div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-labelledby="v-title" hidden>
-<div class="v-bar"><h3 id="v-title">Spartito</h3><button type="button" id="v-out" aria-label="Riduci">−</button><button type="button" id="v-in" aria-label="Ingrandisci">+</button><button type="button" id="v-close" aria-label="Chiudi">✕</button></div>
+<div class="v-bar"><h3 id="v-title">Spartito</h3><label class="v-find" id="v-find"><span class="visually-hidden" style="position:absolute;left:-9999px">Cerca nello spartito</span><input id="v-q" type="search" placeholder="Cerca un canto…" autocomplete="off" enterkeyhint="search"><small id="v-n" aria-live="polite"></small><button type="button" id="v-prev" aria-label="Risultato precedente" hidden>↑</button><button type="button" id="v-next" aria-label="Risultato successivo" hidden>↓</button></label><button type="button" id="v-out" aria-label="Riduci">−</button><button type="button" id="v-in" aria-label="Ingrandisci">+</button><button type="button" id="v-close" aria-label="Chiudi">✕</button></div>
 <div id="v-pages" class="v-pages"></div></div>
 <nav class="tab" aria-label="Sezioni principali">
 <button type="button" data-t="home" aria-current="true" aria-label="Home" title="Home"><span class="lg" aria-hidden="true"></span></button>
@@ -747,17 +760,38 @@ function drawSpartiti(){const box=$('spartiti-list');box.replaceChildren();
 drawSpartiti();
 const PDFJS='';let pdfLib=null,vDoc=null,vZoom=1,rendering=0;
 const loadPdf=()=>pdfLib||(pdfLib=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=PDFJS+'pdf.min.js';s.onload=()=>{const p=window.pdfjsLib;if(!p)return ko();p.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok(p)};s.onerror=()=>{pdfLib=null;ko()};document.head.append(s)}));
-async function renderPages(){if(!vDoc)return;const my=++rendering,box=$('v-pages'),w=Math.max(box.clientWidth-44,200),dpr=Math.min(devicePixelRatio||1,2);box.replaceChildren();
+async function renderPages(){if(!vDoc)return;const my=++rendering;pgs=[];const box=$('v-pages'),w=Math.max(box.clientWidth-44,200),dpr=Math.min(devicePixelRatio||1,2);box.replaceChildren();
  for(let i=1;i<=vDoc.numPages;i++){const pg=await vDoc.getPage(i);if(my!==rendering)return;const s=w/pg.getViewport({scale:1}).width*vZoom,vp=pg.getViewport({scale:s*dpr}),c=document.createElement('canvas');
-  c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.setAttribute('role','img');c.setAttribute('aria-label','Pagina '+i+' di '+vDoc.numPages);box.append(c);
-  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
-async function openViewer(x){const v=$('viewer'),box=$('v-pages'),url=encodeURI(String(x.asset||''));$('v-title').textContent=String(x.titolo||'Spartito');box.replaceChildren();vZoom=1;vDoc=null;rendering++;
+  c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.setAttribute('role','img');c.setAttribute('aria-label','Pagina '+i+' di '+vDoc.numPages);const wr=document.createElement('div');wr.className='pg';wr.style.width=c.style.width;wr.append(c);box.append(wr);pgs[i]={wr,vp:pg.getViewport({scale:s})};
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(sq)markHits()}}
+async function openViewer(x){const v=$('viewer'),box=$('v-pages'),url=encodeURI(String(x.asset||''));$('v-title').textContent=String(x.titolo||'Spartito');resetFind(String(x.tipo||'').startsWith('image/'));box.replaceChildren();vZoom=1;vDoc=null;rendering++;
  v.hidden=false;document.body.style.overflow='hidden';$('v-close').focus();
  if(String(x.tipo||'').startsWith('image/')){const im=el('img');im.src=url;im.alt=String(x.titolo||'Spartito');box.append(im);return}
  const st=el('p','Apro lo spartito…','v-st');box.append(st);
  try{const lib=await loadPdf(),task=lib.getDocument({url});task.onProgress=p=>{if(p.total)st.textContent='Apro lo spartito… '+Math.min(100,Math.round(p.loaded/p.total*100))+'%'};const d=await task.promise;if($('viewer').hidden){d.destroy();return}vDoc=d;await renderPages()}
  catch{st.textContent='Non è stato possibile aprire lo spartito. Controlla la connessione e riprova.'}}
 function closeViewer(){$('viewer').hidden=true;document.body.style.overflow='';rendering++;try{vDoc?.destroy()}catch{}vDoc=null;$('v-pages').replaceChildren()}
+let pgs=[],texts=null,hits=[],hi=-1,sq='',fTimer=0;
+const fnorm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ');
+function resetFind(img){texts=null;hits=[];hi=-1;sq='';$('v-q').value='';$('v-n').textContent='';$('v-prev').hidden=$('v-next').hidden=true;$('v-find').hidden=!!img}
+async function getTexts(){if(texts)return texts;const d=vDoc,t=[];for(let i=1;i<=d.numPages;i++){const c=await (await d.getPage(i)).getTextContent();if(vDoc!==d)return null;t[i]=c.items.filter(x=>x.str&&x.str.trim())}if(vDoc===d)texts=t;return t}
+function markHits(){document.querySelectorAll('#v-pages .hl').forEach(e=>e.remove());document.querySelectorAll('#v-pages .pg.cur').forEach(e=>e.classList.remove('cur'));
+ hits.forEach((h,k)=>{const p=pgs[h.p];if(!p)return;if(!h.it){if(k===hi)p.wr.classList.add('cur');return}
+  const tx=pdfjsLib.Util.transform(p.vp.transform,h.it.transform),fh=Math.hypot(tx[2],tx[3]),e=document.createElement('span');
+  e.className='hl'+(k===hi?' cur':'');e.style.cssText='left:'+(tx[4]-2)+'px;top:'+(tx[5]-fh-1)+'px;width:'+(h.it.width*p.vp.scale+4)+'px;height:'+(fh*1.25+2)+'px';p.wr.append(e)})}
+function showHit(k){if(!hits.length)return;hi=(k+hits.length)%hits.length;markHits();$('v-n').textContent=(hi+1)+' di '+hits.length;
+ const h=hits[hi],p=pgs[h.p];const t=p&&(p.wr.querySelector('.hl.cur')||p.wr);if(t)t.scrollIntoView({block:'center',behavior:'smooth'})}
+async function runFind(){const q=fnorm($('v-q').value).trim();sq=q;hits=[];hi=-1;
+ if(!q||!vDoc){markHits();$('v-n').textContent='';$('v-prev').hidden=$('v-next').hidden=true;return}
+ $('v-n').textContent='Cerco…';const t=await getTexts();if(!t||q!==sq)return;
+ for(let i=1;i<t.length;i++){const it=t[i]||[];let found=false;for(const x of it)if(fnorm(x.str).includes(q)){hits.push({p:i,it:x});found=true}
+  if(!found&&fnorm(it.map(x=>x.str).join(' ')).includes(q))hits.push({p:i,it:null})}
+ const many=hits.length>1;$('v-prev').hidden=$('v-next').hidden=!many;
+ if(!hits.length){markHits();$('v-n').textContent='Nessun risultato';return}
+ showHit(0)}
+$('v-q').addEventListener('input',()=>{clearTimeout(fTimer);fTimer=setTimeout(runFind,350)});
+$('v-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(fTimer);if(hits.length&&fnorm(e.target.value).trim()===sq)showHit(hi+(e.shiftKey?-1:1));else runFind()}});
+$('v-next').onclick=()=>showHit(hi+1);$('v-prev').onclick=()=>showHit(hi-1);
 $('v-close').onclick=closeViewer;
 $('v-in').onclick=()=>{if(!vDoc)return;vZoom=Math.min(vZoom+.25,3);renderPages()};
 $('v-out').onclick=()=>{if(!vDoc)return;vZoom=Math.max(vZoom-.25,.5);renderPages()};
