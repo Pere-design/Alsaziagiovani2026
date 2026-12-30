@@ -779,6 +779,28 @@ spartiti=[{titolo:'Canti',asset:'canti.pdf',tipo:'application/pdf'},{titolo:'Acc
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+<style>
+#offl{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:22px;font-size:14px;font-weight:600;text-align:center;
+ color:light-dark(#0e2e59,#fff);background:light-dark(rgba(255,255,255,.75),rgba(14,46,89,.7));-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+ border:1px solid light-dark(rgba(255,255,255,.8),rgba(255,255,255,.18));box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 8px 24px rgba(14,46,89,.22)}
+#offl[hidden]{display:none}
+#offl i{display:block;height:4px;margin-top:7px;border-radius:2px;background:rgba(112,174,255,.25);overflow:hidden}
+#offl i b{display:block;height:100%;width:0;background:#0759c6;transition:width .3s}
+</style>
+<div id="offl" role="status" aria-live="polite" hidden></div>
+<script>
+(()=>{if(!('serviceWorker' in navigator))return;
+ const box=document.getElementById('offl');let timer=0;
+ const show=(t,p,hide)=>{clearTimeout(timer);box.innerHTML='';box.append(t);if(p!=null){const i=document.createElement('i'),b=document.createElement('b');b.style.width=p+'%';i.append(b);box.append(i)}box.hidden=false;if(hide)timer=setTimeout(()=>box.hidden=true,hide)};
+ navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};
+  if(m.type==='progress'&&m.fetched)show('Salvo la guida sul telefono per usarla senza rete… '+m.done+' di '+m.total,Math.round(m.done/m.total*100));
+  if(m.type==='done'){if(m.ok&&m.fetched)show('Guida salvata: ora funziona anche senza rete ✓',100,5000);
+   else if(!m.ok)show(navigator.onLine?'Salvataggio offline non completo: riapri la guida per riprovare.':'Sei offline: il salvataggio riprende quando torna la connessione.',null,7000)}});
+ const go=()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('fill'));
+ navigator.serviceWorker.register('sw.js').then(go).catch(()=>{});
+ navigator.storage?.persist?.().catch(()=>{});
+ addEventListener('online',go);
+})();
+</script>
 </body>
 </html>
