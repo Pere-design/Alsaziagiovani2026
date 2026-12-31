@@ -1,4 +1,4 @@
-const CACHE='alsazia-d0ccbe4d9c';
+const CACHE='alsazia-6e5f71d984';
 const FILES=[
   './',
   './accordi.pdf',
